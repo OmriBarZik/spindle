@@ -57,6 +57,27 @@ export type MarathonFreeRun = MarathonDay & {
   shared?: boolean;
 };
 
+type CustomPlacement = {
+  /** The song's video ID. */
+  songId: string;
+  slot: number;
+  correct: boolean;
+  /** The video's name and channel as YouTube gave them once it played, for songs Spindle doesn't know. */
+  title?: string;
+  artist?: string;
+};
+
+/**
+ * The latest custom game (a player-made Marathon, opened from its link). The songs and hearts
+ * come from the link (`key` is its query string); the save keeps only the progress.
+ */
+export type CustomRun = {
+  key: string;
+  placements: CustomPlacement[];
+  /** Songs skipped because the video couldn't play. */
+  skipped: string[];
+};
+
 export type MarathonStats = {
   played: number;
   /** Most songs placed right in one day. */
@@ -100,4 +121,5 @@ export type SaveData = {
   timeline: TimelineState;
   marathon: { days: Record<string, MarathonDay>; stats: MarathonStats; free?: MarathonFreeRun };
   settings: SaveSettings;
+  custom?: CustomRun;
 };

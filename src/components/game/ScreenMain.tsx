@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 import type { ReactNode } from "react";
 
 /** A game mode, for its colours (`.game-*` in globals.css). */
-export type GameColor = "daily" | "marathon" | "timeline";
+export type GameColor = "daily" | "marathon" | "timeline" | "custom";
 
 /**
  * The page column of a game or settings screen. A game screen passes its `game` colour,

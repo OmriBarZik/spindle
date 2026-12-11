@@ -1,6 +1,6 @@
 "use client";
 
-import { Hearts } from "@/components/marathon/Hearts";
+import { Hearts } from "@/components/game/Hearts";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Messages } from "@/i18n/messages";
 import { MARATHON_HEARTS } from "@/lib/games/marathonState";

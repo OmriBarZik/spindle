@@ -1,6 +1,7 @@
 import { type Locale, LOCALES } from "@/i18n/config";
 import { SORT_SIZE } from "@/lib/catalog/daily";
 import type {
+  CustomRun,
   MarathonDay,
   MarathonFreeRun,
   MarathonStats,
@@ -58,6 +59,7 @@ type StoredSave = {
     free?: MarathonFreeRun;
   };
   settings?: { songLanguages?: unknown };
+  custom?: CustomRun;
 } | null;
 
 export function loadSave(): SaveData {

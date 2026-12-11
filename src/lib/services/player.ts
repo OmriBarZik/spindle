@@ -19,6 +19,10 @@ type YTPlayer = {
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   getCurrentTime: () => number;
   destroy: () => void;
+  /** The loaded video's name and channel. Not in YouTube's reference, so maybe missing. */
+  getVideoData?: () => { title?: string; author?: string } | undefined;
+  /** The video IDs of a playlist the player was opened with (`list` in playerVars). */
+  getPlaylist?: () => string[] | null;
 };
 
 type PlayerEvents = {
@@ -116,7 +120,7 @@ export function playerState(): PlayerState {
 
 let apiPromise: Promise<YTNamespace> | null = null;
 
-function loadYouTubeApi(): Promise<YTNamespace> {
+export function loadYouTubeApi(): Promise<YTNamespace> {
   if (window.YT?.Player) {
     return Promise.resolve(window.YT);
   }
@@ -136,10 +140,32 @@ function loadYouTubeApi(): Promise<YTNamespace> {
   return apiPromise;
 }
 
+/** What YouTube called the videos that played, by video ID. */
+const names = new Map<string, { title: string; artist: string }>();
+
+/** Remember the playing video's name and channel, for songs Spindle doesn't know. */
+function rememberNames() {
+  const data = yt?.getVideoData?.();
+  if (state.currentId && data?.title) {
+    names.set(state.currentId, { title: data.title, artist: data.author ?? "" });
+  }
+}
+
+/**
+ * What YouTube called a video that has played (its name and channel), if it said. Only read
+ * this once the song has been placed: it's the answer.
+ */
+export function videoNames(videoId: string): { title: string; artist: string } | undefined {
+  return names.get(videoId);
+}
+
 function onStateChange(e: { data: number }) {
   const status = STATES[e.data];
   if (!status) {
     return;
+  }
+  if (status === "playing") {
+    rememberNames();
   }
   set(status === "playing" ? { status, startedId: state.currentId } : { status });
 }

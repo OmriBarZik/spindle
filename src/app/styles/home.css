@@ -94,6 +94,15 @@
   --label: var(--color-timeline-label);
 }
 
+/* The custom game takes a whole row under the two daily games. */
+.sleeve-custom {
+  --sleeve: var(--color-custom);
+  --sleeve-ink: var(--color-custom-ink);
+  --label: var(--color-custom-label);
+
+  grid-column: 1 / -1;
+}
+
 /* The record slides half out of the sleeve's top corner. */
 .sleeve-record {
   position: absolute;

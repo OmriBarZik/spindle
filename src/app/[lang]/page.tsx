@@ -35,6 +35,13 @@ export default async function Home() {
             name={t.marathon.name}
             desc={t.home.marathonDesc}
           />
+          <ModeSleeve
+            href={localePath(lang, "/custom")}
+            game="custom"
+            tag={t.home.customTag}
+            name={t.custom.name}
+            desc={t.home.customDesc}
+          />
         </nav>
 
         <div className="home-side flex flex-col gap-300">

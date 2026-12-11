@@ -35,6 +35,10 @@ body {
   --label: var(--color-timeline-label);
 }
 
+.game-custom {
+  --label: var(--color-custom-label);
+}
+
 /* The shared YouTube player (lib/services/player.ts). It lives on <body>, outside the pages, so
    a language switch doesn't stop the song. Never seen: transparent and behind the page
    content. It keeps a record's size inside the window, since browsers may hold back
@@ -110,6 +114,27 @@ body {
 
 .btn-primary:disabled {
   opacity: 0.4;
+}
+
+/* The custom game builder's text boxes and song thumbnails (components/custom/). */
+.custom-input {
+  border: var(--border-thin) solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+  color: var(--color-ink);
+  padding: var(--spacing-100) var(--spacing-150);
+}
+
+.custom-input::placeholder {
+  color: var(--color-faint);
+}
+
+.custom-thumb {
+  width: var(--spacing-800);
+  height: var(--spacing-600);
+  border-radius: var(--spacing-50);
+  background: var(--color-line);
+  object-fit: cover;
 }
 
 /* Keyboard shortcuts (KeyHints.tsx): only for a mouse or trackpad, where there's a keyboard. */

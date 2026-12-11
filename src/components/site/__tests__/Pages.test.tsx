@@ -2,6 +2,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import axe from "axe-core";
 import { isValidElement, type ReactNode } from "react";
 import { expect, it, vi } from "vitest";
+import * as Custom from "@/app/[lang]/custom/page";
 import * as Marathon from "@/app/[lang]/marathon/page";
 import HomePage from "@/app/[lang]/page";
 import * as Settings from "@/app/[lang]/settings/page";
@@ -28,6 +29,11 @@ const PAGES = [
     path: "/marathon",
     page: Marathon,
     title: (t: Messages) => t.meta.marathonTitle,
+  },
+  {
+    path: "/custom",
+    page: Custom,
+    title: (t: Messages) => t.meta.customTitle,
   },
   {
     path: "/timeline",
