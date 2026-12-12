@@ -1,4 +1,5 @@
 import { type Locale, LOCALES } from "@/i18n/config";
+import type { Genre } from "./genres";
 import { hashString, mulberry32, seededShuffle } from "./random";
 import { type Song, songLanguage, SONGS } from "./songs";
 
@@ -19,13 +20,17 @@ const FALLBACK_YEAR = 1990;
  * Nothing here depends on anything but the seed and the setting: players with the same
  * setting (both on is the default) get the same puzzle.
  */
-function shuffled(seed: string, langs: readonly Locale[] = LOCALES): Song[] {
-  const all = seededShuffle(SONGS, seed);
+function shuffled(
+  seed: string,
+  langs: readonly Locale[] = LOCALES,
+  pool: readonly Song[] = SONGS,
+): Song[] {
+  const all = seededShuffle(pool, seed);
   const queues = LOCALES.filter((l) => langs.includes(l))
     .map((l) => all.filter((s) => songLanguage(s) === l))
     .filter((q) => q.length > 0);
   if (queues.length === 0) {
-    return langs === LOCALES ? all : shuffled(seed);
+    return langs === LOCALES ? all : shuffled(seed, LOCALES, pool);
   }
   const [first] = queues;
   if (queues.length === 1 && first) {
@@ -107,24 +112,41 @@ export function marathonAnchorYearFor(day: string, langs?: readonly Locale[]): n
 }
 
 /**
- * A free-play Marathon's songs: the catalog in the run's own random order. Only the `seed`
- * (made when a player presses "Play again") and the song languages pick them, never the day,
- * so a friend who opens a shared run gets exactly the same songs whenever they play it.
+ * A free-play Marathon's songs: the catalog (or one genre of it) in the run's own random
+ * order. Only the `seed` (made when a player presses "Play again" or picks a genre), the song
+ * languages and the genre pick them, never the day, so a friend who opens a shared run gets
+ * exactly the same songs whenever they play it. A genre with no songs in the chosen languages
+ * plays all of its songs.
  */
-export function marathonFreeSongsFor(seed: string, langs?: readonly Locale[]): Song[] {
-  const key = `${seed}|${(langs ?? LOCALES).join(",")}`;
+export function marathonFreeSongsFor(
+  seed: string,
+  langs?: readonly Locale[],
+  genre?: Genre,
+): Song[] {
+  const key = `${seed}|${(langs ?? LOCALES).join(",")}|${genre ?? ""}`;
   if (freeCache?.key !== key) {
-    freeCache = { key, songs: shuffled(`marathon-free:${seed}`, langs) };
+    freeCache = { key, songs: shuffled(`marathon-free:${seed}`, langs, genrePool(genre)) };
   }
   return freeCache.songs;
 }
 
 let freeCache: { key: string; songs: Song[] } | null = null;
 
+/** The songs of a genre, or the whole catalog. */
+function genrePool(genre: Genre | undefined): readonly Song[] {
+  return genre ? SONGS.filter((s) => s.categories.includes(genre)) : SONGS;
+}
+
 /** A free-play Marathon's starting year, different from its first song's year. */
-export function marathonFreeAnchorYearFor(seed: string, langs?: readonly Locale[]): number {
-  const first = marathonFreeSongsFor(seed, langs)[0];
-  const pick = shuffled(`marathon-free-anchor:${seed}`, langs).find((s) => s.year !== first?.year);
+export function marathonFreeAnchorYearFor(
+  seed: string,
+  langs?: readonly Locale[],
+  genre?: Genre,
+): number {
+  const first = marathonFreeSongsFor(seed, langs, genre)[0];
+  const pick = shuffled(`marathon-free-anchor:${seed}`, langs, genrePool(genre)).find(
+    (s) => s.year !== first?.year,
+  );
   return pick?.year ?? FALLBACK_YEAR;
 }
 

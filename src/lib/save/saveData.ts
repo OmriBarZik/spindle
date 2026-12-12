@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { Genre } from "@/lib/catalog/genres";
 import type { Song } from "@/lib/catalog/songs";
 import type { TimelineCard } from "@/lib/line/timeline";
 
@@ -55,27 +56,8 @@ export type MarathonFreeRun = MarathonDay & {
   seed: string;
   /** Opened from a friend's link (so it can be played before the day's run). */
   shared?: boolean;
-};
-
-type CustomPlacement = {
-  /** The song's video ID. */
-  songId: string;
-  slot: number;
-  correct: boolean;
-  /** The video's name and channel as YouTube gave them once it played, for songs Spindle doesn't know. */
-  title?: string;
-  artist?: string;
-};
-
-/**
- * The latest custom game (a player-made Marathon, opened from its link). The songs and hearts
- * come from the link (`key` is its query string); the save keeps only the progress.
- */
-export type CustomRun = {
-  key: string;
-  placements: CustomPlacement[];
-  /** Songs skipped because the video couldn't play. */
-  skipped: string[];
+  /** A genre run, picked on the home page: only that genre's songs, playable any time. */
+  genre?: Genre;
 };
 
 export type MarathonStats = {
@@ -121,5 +103,4 @@ export type SaveData = {
   timeline: TimelineState;
   marathon: { days: Record<string, MarathonDay>; stats: MarathonStats; free?: MarathonFreeRun };
   settings: SaveSettings;
-  custom?: CustomRun;
 };

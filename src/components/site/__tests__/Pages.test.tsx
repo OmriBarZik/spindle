@@ -2,7 +2,6 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import axe from "axe-core";
 import { isValidElement, type ReactNode } from "react";
 import { expect, it, vi } from "vitest";
-import * as Custom from "@/app/[lang]/custom/page";
 import * as Marathon from "@/app/[lang]/marathon/page";
 import HomePage from "@/app/[lang]/page";
 import * as Settings from "@/app/[lang]/settings/page";
@@ -29,11 +28,6 @@ const PAGES = [
     path: "/marathon",
     page: Marathon,
     title: (t: Messages) => t.meta.marathonTitle,
-  },
-  {
-    path: "/custom",
-    page: Custom,
-    title: (t: Messages) => t.meta.customTitle,
   },
   {
     path: "/timeline",
@@ -106,15 +100,3 @@ it.for(CASES)(
     cleanup();
   },
 );
-
-it("home: only the sleeves of games with a turntable send their record flying", async () => {
-  const t = MESSAGES.en;
-  await renderPage("en", HomePage, t.meta.title);
-  const flies = (name: string) =>
-    screen.getByRole("link", { name: new RegExp(name) }).querySelector("[data-flight-record]") !==
-    null;
-  expect(flies(t.sort.name)).toBe(true);
-  expect(flies(t.marathon.name)).toBe(true);
-  // The custom game opens on its builder, which has nowhere for a record to land.
-  expect(flies(t.custom.name)).toBe(false);
-});

@@ -1,5 +1,6 @@
 import songsData from "@/data/songs.json";
 import type { Locale } from "@/i18n/config";
+import type { Genre } from "./genres";
 
 export type Song = {
   /**
@@ -16,6 +17,8 @@ export type Song = {
   /** Names in Hebrew script, shown on Hebrew pages (for Israeli songs). */
   titleHe?: string;
   artistHe?: string;
+  /** The genres it belongs to (at least one), for the home page's genre runs. */
+  categories: Genre[];
 };
 
 /** What's needed to show a song: a full `Song` or a card saved on a timeline. */

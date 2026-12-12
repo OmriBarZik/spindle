@@ -38,7 +38,8 @@ const secondary =
 
 /**
  * The finished run: final score, stats, share and "Play again". After a friend's run opened
- * before the day's, the second button goes to the day's run instead.
+ * before the day's, the second button goes to the day's run instead. A genre run can always
+ * be played again.
  */
 export function MarathonResult({
   run: { state, daily, dailyDone },
@@ -69,7 +70,7 @@ export function MarathonResult({
         text={marathonShareText(t, state, window.location.origin)}
         label={free ? t.marathon.shareFree : undefined}
       />
-      {dailyDone ? (
+      {dailyDone || ("genre" in state && state.genre) ? (
         <button type="button" onClick={onPlayAgain} className={secondary}>
           {t.marathon.playAgain}
         </button>

@@ -45,10 +45,6 @@
   --palette-teal-100: #ccfbf1;
   --palette-teal-400: #2dd4bf;
   --palette-teal-700: #0f766e;
-  --palette-sky-50: #f0f9ff;
-  --palette-sky-100: #e0f2fe;
-  --palette-sky-400: #38bdf8;
-  --palette-sky-700: #0369a1;
   --palette-green-300: #86efac;
   --palette-green-500: #22c55e;
   --palette-green-600: #16a34a;
@@ -151,6 +147,9 @@
   /* Desktop home page: bigger sleeves with bigger records. */
   --sleeve-record-peek-wide: var(--spacing-800);
   --sleeve-top-wide: var(--spacing-2800);
+  /* The home page's genre cards (GenrePicker.tsx) and their records. */
+  --genre-card-width: var(--spacing-1300);
+  --genre-record: var(--spacing-800);
 }
 
 /* Desktop (`lg:`): a bigger line, with room for longer titles. useSwipePitch.ts measures
@@ -318,9 +317,13 @@
   --color-timeline: var(--palette-teal-700);
   --color-timeline-ink: var(--palette-teal-100);
   --color-timeline-label: var(--palette-teal-400);
-  --color-custom: var(--palette-sky-700);
-  --color-custom-ink: var(--palette-sky-100);
-  --color-custom-label: var(--palette-sky-400);
+  /* The label on each genre's record (home page genres). */
+  --color-genre-disney: var(--palette-violet-400);
+  --color-genre-metal: var(--palette-red-600);
+  --color-genre-rock: var(--palette-orange-700);
+  --color-genre-pop: var(--palette-rose-500);
+  --color-genre-oldschool: var(--palette-amber-500);
+  --color-genre-jazz: var(--palette-teal-400);
   /* Text on any game colour. */
   --color-on-game: var(--palette-white);
   /* The vinyl record is black in both themes: it has to hide the YouTube player. */
@@ -360,6 +363,5 @@
     --color-marathon: light-dark(var(--palette-orange-700), var(--palette-amber-800));
     --color-marathon-ink: light-dark(var(--palette-orange-50), var(--palette-amber-100));
     --color-timeline-ink: light-dark(var(--palette-teal-50), var(--palette-teal-100));
-    --color-custom-ink: light-dark(var(--palette-sky-50), var(--palette-sky-100));
   }
 }

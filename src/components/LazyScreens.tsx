@@ -37,15 +37,6 @@ export const MarathonGameClient = dynamic(loadMarathon, {
   loading: GameLoading,
 });
 
-/** The custom game: its builder, or the game in the page's link. */
-export const CustomScreenClient = dynamic(
-  () => import("@/components/custom/CustomScreen").then((m) => m.CustomScreen),
-  {
-    ssr: false,
-    loading: GameLoading,
-  },
-);
-
 export const SettingsClient = dynamic(
   () => import("@/components/settings/Settings").then((m) => m.Settings),
   {

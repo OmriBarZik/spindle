@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Genre } from "@/lib/catalog/genres";
 import type { SlotLabels } from "@/lib/line/timeline";
 import type { Locale } from "./config";
 
@@ -15,7 +16,6 @@ export type Messages = {
     description: string;
     sortTitle: string;
     marathonTitle: string;
-    customTitle: string;
     timelineTitle: string;
     settingsTitle: string;
   };
@@ -62,8 +62,6 @@ export type Messages = {
     sortDesc: string;
     marathonTag: string;
     marathonDesc: string;
-    customTag: string;
-    customDesc: string;
     weekHeading: string;
     weekCount: (n: number) => string;
     weekDay: (day: string, played: boolean) => string;
@@ -123,49 +121,13 @@ export type Messages = {
     challengeIntro: (year: number) => ReactNode;
     playDaily: string;
   };
-  /** Custom game: a player-made Marathon from their own YouTube songs, shared as a link. */
-  custom: {
-    name: string;
-    builderIntro: string;
-    broken: string;
-    sourceLabel: string;
-    sourceHint: string;
-    add: string;
-    loading: string;
-    added: (n: number) => string;
-    playlistFailed: string;
-    nothingFound: string;
-    spotify: string;
-    capped: (max: number) => string;
-    songsHeading: (n: number) => string;
-    empty: string;
-    songLabel: (n: number) => string;
-    yearLabel: (n: number) => string;
-    year: string;
-    lookingUp: string;
-    foundYear: string;
-    yearNotFound: string;
-    lookupProgress: (left: number) => string;
-    remove: (n: number) => string;
-    needYears: (n: number) => string;
-    heartsLabel: string;
-    heartsHint: string;
-    minSongs: (n: number) => string;
-    ready: (songs: number, hearts: number) => string;
-    shareLink: string;
-    play: string;
-    inviteHead: (songs: number, hearts: number) => string;
-    intro: (year: number, songs: number) => ReactNode;
-    deckLabel: (n: number, total: number) => string;
-    over: string;
-    allPlaced: string;
-    final: (hits: number, total: number) => string;
-    shareHead: (hits: number, total: number) => string;
-    shareDare: string;
-    playAgain: string;
-    makeYourOwn: string;
-    unknownTitle: string;
-    unknownArtist: string;
+  /** Genre runs: a free-play Marathon of one genre's songs, picked on the home page. */
+  genres: {
+    heading: string;
+    hint: string;
+    names: Record<Genre, string>;
+    intro: (name: string, year: number) => ReactNode;
+    shareHead: (name: string, hits: number) => string;
   };
   timeline: {
     name: string;
@@ -196,7 +158,6 @@ const en: Messages = {
       "Listen to songs without seeing the titles and put them in order by release year. A new puzzle every day.",
     sortTitle: "Daily Five · Spindle",
     marathonTitle: "Marathon · Spindle",
-    customTitle: "Custom game · Spindle",
     timelineTitle: "Daily Timeline · Spindle",
     settingsTitle: "Settings · Spindle",
   },
@@ -248,8 +209,6 @@ const en: Messages = {
     sortDesc: "Place five songs on one line. Same songs for everyone.",
     marathonTag: "3 hearts",
     marathonDesc: "As many songs as you can. Three wrong and you're out.",
-    customTag: "Your songs",
-    customDesc: "Make a game from a YouTube playlist, pick the hearts and send it to friends.",
     weekHeading: "This week",
     weekCount: (n) => `${n} of 7 days played`,
     weekDay: (day, played) => `${day}: ${played ? "played" : "not played"}`,
@@ -265,10 +224,6 @@ const en: Messages = {
         <b className="text-ink">Marathon:</b> the same idea, without the limit. Keep placing songs
         on one growing line for as long as you can. Each wrong placement costs a ❤️ — after three,
         your score for the day is how many you got right.
-      </>,
-      <>
-        <b className="text-ink">Custom game:</b> a marathon on your own songs. Paste a YouTube
-        playlist, give each song its year, choose the hearts, and send friends the link.
       </>,
       "Songs from the same year count either way.",
       "Everything is saved in your browser. A new day starts at your local midnight.",
@@ -353,59 +308,24 @@ const en: Messages = {
     ),
     playDaily: "Play today's marathon",
   },
-  custom: {
-    name: "Custom game",
-    builderIntro:
-      "Make a marathon from your own songs: paste a YouTube playlist, give every song its release year, choose how many wrong guesses are allowed, and send the link to friends.",
-    broken: "This game link doesn't work. Make a new game below.",
-    sourceLabel: "YouTube playlist or video links",
-    sourceHint:
-      "A public or unlisted playlist link, or video links one per line. Spotify playlists can't be read: make a YouTube playlist of the same songs.",
-    add: "Add songs",
-    loading: "Reading the playlist…",
-    added: (n) => `Added ${enSongs(n)}.`,
-    playlistFailed: "Couldn't read that playlist. Check that it's public or unlisted.",
-    nothingFound: "No YouTube links found. Paste a playlist link or video links.",
-    spotify:
-      "Spotify playlists can't be read without signing in to Spotify. Make a YouTube playlist of the same songs and paste its link.",
-    capped: (max) => `A game holds up to ${max} songs, so only the first ${max} were added.`,
-    songsHeading: (n) => `Songs (${n})`,
-    empty: "No songs yet.",
-    songLabel: (n) => `Song ${n}`,
-    yearLabel: (n) => `Release year of song ${n}`,
-    year: "Year",
-    lookingUp: "Finding the year…",
-    foundYear: "Year found online. Check it.",
-    yearNotFound: "Year not found. Type it in.",
-    lookupProgress: (left) => `Finding years… ${enSongs(left)} to go.`,
-    remove: (n) => `Remove song ${n}`,
-    needYears: (n) =>
-      `${enSongs(n)} still ${n === 1 ? "needs" : "need"} a year. Songs without one are left out.`,
-    heartsLabel: "Hearts",
-    heartsHint: "Wrong guesses allowed before the game is over.",
-    minSongs: (n) => `Add at least ${enSongs(n)} with a year.`,
-    ready: (songs, hearts) =>
-      `Ready: ${enSongs(songs)} to place, ${hearts} heart${hearts === 1 ? "" : "s"}.`,
-    shareLink: "Share the game",
-    play: "Play it",
-    inviteHead: (songs, hearts) =>
-      `I made a Spindle game: ${enSongs(songs)}, ${hearts} heart${hearts === 1 ? "" : "s"}. When did they come out? 🎵`,
-    intro: (year, songs) => (
+  genres: {
+    heading: "Pick a genre",
+    hint: "A marathon of one kind of song. Play it as often as you like.",
+    names: {
+      disney: "Disney",
+      metal: "Metal",
+      rock: "Rock",
+      pop: "Pop",
+      oldschool: "Old School",
+      jazz: "Jazz",
+    },
+    intro: (name, year) => (
       <>
-        A game made by a player: {enSongs(songs)} to place. Your line starts at{" "}
-        <b className="text-ink">{year}</b>.
+        Only <b className="text-ink">{name}</b> songs, just for fun: it doesn&apos;t count toward
+        your stats. Your line starts at <b className="text-ink">{year}</b>.
       </>
     ),
-    deckLabel: (n, total) => `Song ${n} of ${total}`,
-    over: "Out of hearts!",
-    allPlaced: "That's every song!",
-    final: (hits, total) => `${hits} of ${enSongs(total)} placed right`,
-    shareHead: (hits, total) => `Spindle custom game · ${hits}/${total} 🎵`,
-    shareDare: "Same songs. Can you beat me? 🎯",
-    playAgain: "Play again",
-    makeYourOwn: "Make your own game",
-    unknownTitle: "A song on YouTube",
-    unknownArtist: "YouTube",
+    shareHead: (name, hits) => `Spindle · ${name} · ${hits} 🎵`,
   },
   timeline: {
     name: "Daily Timeline",
@@ -443,7 +363,6 @@ const he: Messages = {
       "האזינו לשירים בלי לראות את השמות שלהם וסדרו אותם לפי שנת היציאה. חידה חדשה בכל יום.",
     sortTitle: "החמישייה היומית · Spindle",
     marathonTitle: "מרתון · Spindle",
-    customTitle: "משחק משלכם · Spindle",
     timelineTitle: "ציר הזמן היומי · Spindle",
     settingsTitle: "הגדרות · Spindle",
   },
@@ -494,8 +413,6 @@ const he: Messages = {
     sortDesc: "משבצים חמישה שירים על ציר אחד. אותם שירים לכולם.",
     marathonTag: "3 לבבות",
     marathonDesc: "כמה שיותר שירים. שלוש טעויות ואתם בחוץ.",
-    customTag: "השירים שלכם",
-    customDesc: "משחק מפלייליסט ביוטיוב, עם כמה לבבות שתבחרו, לשלוח לחברים.",
     weekHeading: "השבוע",
     weekCount: (n) => `שיחקתם ${n} מתוך 7 ימים`,
     weekDay: (day, played) => `${day}: ${played ? "שיחקתם" : "לא שיחקתם"}`,
@@ -510,10 +427,6 @@ const he: Messages = {
         <b className="text-ink">מרתון:</b> אותו רעיון, בלי הגבלה. ממשיכים לשבץ שירים על ציר אחד
         שהולך וגדל, כמה שאפשר. כל שיבוץ שגוי עולה ❤️ — אחרי שלוש טעויות, הניקוד היומי שלכם הוא מספר
         השירים ששיבצתם נכון.
-      </>,
-      <>
-        <b className="text-ink">משחק משלכם:</b> מרתון על השירים שלכם. מדביקים פלייליסט מיוטיוב,
-        נותנים לכל שיר את השנה שלו, בוחרים כמה לבבות, ושולחים לחברים את הקישור.
       </>,
       "שירים מאותה שנה נחשבים נכונים בשני הצדדים.",
       "הכול נשמר בדפדפן שלכם. יום חדש מתחיל בחצות לפי השעה המקומית שלכם.",
@@ -598,58 +511,24 @@ const he: Messages = {
     ),
     playDaily: "למרתון של היום",
   },
-  custom: {
-    name: "משחק משלכם",
-    builderIntro:
-      "מרתון מהשירים שלכם: הדביקו פלייליסט מיוטיוב, תנו לכל שיר את שנת היציאה שלו, בחרו כמה טעויות מותר, ושלחו את הקישור לחברים.",
-    broken: "הקישור למשחק הזה לא תקין. אפשר ליצור משחק חדש כאן למטה.",
-    sourceLabel: "פלייליסט או קישורים לסרטונים ביוטיוב",
-    sourceHint:
-      "קישור לפלייליסט ציבורי או לא־רשום, או קישורים לסרטונים, אחד בכל שורה. אי אפשר לקרוא פלייליסטים מספוטיפיי: צרו פלייליסט ביוטיוב עם אותם שירים.",
-    add: "הוספת שירים",
-    loading: "קוראים את הפלייליסט…",
-    added: (n) => `נוספו ${heSongs(n)}.`,
-    playlistFailed: "לא הצלחנו לקרוא את הפלייליסט. ודאו שהוא ציבורי או לא־רשום.",
-    nothingFound: "לא נמצאו קישורים ליוטיוב. הדביקו קישור לפלייליסט או לסרטונים.",
-    spotify:
-      "אי אפשר לקרוא פלייליסט מספוטיפיי בלי להתחבר לספוטיפיי. צרו פלייליסט ביוטיוב עם אותם שירים והדביקו את הקישור שלו.",
-    capped: (max) => `משחק יכול להכיל עד ${max} שירים, אז נוספו רק ${max} הראשונים.`,
-    songsHeading: (n) => `שירים (${n})`,
-    empty: "עדיין אין שירים.",
-    songLabel: (n) => `שיר ${n}`,
-    yearLabel: (n) => `שנת היציאה של שיר ${n}`,
-    year: "שנה",
-    lookingUp: "מחפשים את השנה…",
-    foundYear: "השנה נמצאה ברשת. כדאי לבדוק.",
-    yearNotFound: "השנה לא נמצאה. הקלידו אותה.",
-    lookupProgress: (left) => `מחפשים שנים… נשארו ${heSongs(left)}.`,
-    remove: (n) => `הסרת שיר ${n}`,
-    needYears: (n) =>
-      `${n === 1 ? "לשיר אחד" : `ל־${n} שירים`} עדיין אין שנה. שירים בלי שנה לא ייכנסו למשחק.`,
-    heartsLabel: "לבבות",
-    heartsHint: "כמה טעויות מותר לפני שהמשחק נגמר.",
-    minSongs: (n) => `הוסיפו לפחות ${heSongs(n)} עם שנה.`,
-    ready: (songs, hearts) =>
-      `מוכן: ${heSongs(songs)} למקם, ${hearts === 1 ? "לב אחד" : `${hearts} לבבות`}.`,
-    shareLink: "שיתוף המשחק",
-    play: "לשחק",
-    inviteHead: (songs, hearts) =>
-      `הכנתי משחק Spindle: ${heSongs(songs)}, ${hearts === 1 ? "לב אחד" : `${hearts} לבבות`}. מתי הם יצאו? 🎵`,
-    intro: (year, songs) => (
+  genres: {
+    heading: "בחרו ז׳אנר",
+    hint: "מרתון של סוג אחד של שירים. שחקו כמה שבא לכם.",
+    names: {
+      disney: "דיסני",
+      metal: "מטאל",
+      rock: "רוק",
+      pop: "פופ",
+      oldschool: "אולד סקול",
+      jazz: "ג׳אז",
+    },
+    intro: (name, year) => (
       <>
-        משחק ששחקן יצר: {heSongs(songs)} למקם. הציר שלכם מתחיל ב־<b className="text-ink">{year}</b>.
+        רק שירי <b className="text-ink">{name}</b>, סתם בשביל הכיף: זה לא נספר בסטטיסטיקה. הציר שלכם
+        מתחיל ב־<b className="text-ink">{year}</b>.
       </>
     ),
-    deckLabel: (n, total) => `שיר ${n} מתוך ${total}`,
-    over: "נגמרו הלבבות!",
-    allPlaced: "אלה כל השירים!",
-    final: (hits, total) => `${hits} מתוך ${total} במקום הנכון`,
-    shareHead: (hits, total) => `Spindle משחק משלכם · ${hits}/${total} 🎵`,
-    shareDare: "אותם שירים. תצליחו לנצח אותי? 🎯",
-    playAgain: "לשחק שוב",
-    makeYourOwn: "ליצור משחק משלכם",
-    unknownTitle: "שיר ביוטיוב",
-    unknownArtist: "YouTube",
+    shareHead: (name, hits) => `Spindle · ${name} · ${hits} 🎵`,
   },
   timeline: {
     name: "ציר הזמן היומי",

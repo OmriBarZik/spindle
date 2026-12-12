@@ -12,23 +12,16 @@ export function ModeSleeve({
   tag,
   name,
   desc,
-  flight = true,
 }: {
   href: string;
   game: GameColor;
   tag: string;
   name: string;
   desc: string;
-  /** Whether its record flies into the page: only a page with a Deck can catch it. */
-  flight?: boolean;
 }) {
   return (
-    <ModeLink href={href} flight={flight} className={clsx("sleeve", `sleeve-${game}`)}>
-      <span
-        className="sleeve-record record spin-slow"
-        aria-hidden
-        data-flight-record={flight ? "" : undefined}
-      >
+    <ModeLink href={href} className={clsx("sleeve", `sleeve-${game}`)}>
+      <span className="sleeve-record record spin-slow" aria-hidden data-flight-record>
         <span className="record-label" />
       </span>
       <span className="sleeve-tag font-mono">{tag}</span>

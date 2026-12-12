@@ -1,4 +1,5 @@
 import { Footer } from "@/components/home/Footer";
+import { GenrePicker } from "@/components/home/GenrePicker";
 import { ModeSleeve } from "@/components/home/ModeSleeve";
 import { WeekStripClient } from "@/components/LazyScreens";
 import { Header } from "@/components/site/Header";
@@ -35,15 +36,9 @@ export default async function Home() {
             name={t.marathon.name}
             desc={t.home.marathonDesc}
           />
-          <ModeSleeve
-            href={localePath(lang, "/custom")}
-            game="custom"
-            flight={false}
-            tag={t.home.customTag}
-            name={t.custom.name}
-            desc={t.home.customDesc}
-          />
         </nav>
+
+        <GenrePicker />
 
         <div className="home-side flex flex-col gap-300">
           <WeekStripClient />
