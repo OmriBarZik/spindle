@@ -147,6 +147,9 @@
   /* Desktop home page: bigger sleeves with bigger records. */
   --sleeve-record-peek-wide: var(--spacing-800);
   --sleeve-top-wide: var(--spacing-2800);
+  /* The home page's genre cards (GenrePicker.tsx) and their records. */
+  --genre-card-width: var(--spacing-1300);
+  --genre-record: var(--spacing-800);
 }
 
 /* Desktop (`lg:`): a bigger line, with room for longer titles. useSwipePitch.ts measures
@@ -314,6 +317,13 @@
   --color-timeline: var(--palette-teal-700);
   --color-timeline-ink: var(--palette-teal-100);
   --color-timeline-label: var(--palette-teal-400);
+  /* The label on each genre's record (home page genres). */
+  --color-genre-disney: var(--palette-violet-400);
+  --color-genre-metal: var(--palette-red-600);
+  --color-genre-rock: var(--palette-orange-700);
+  --color-genre-pop: var(--palette-rose-500);
+  --color-genre-oldschool: var(--palette-amber-500);
+  --color-genre-jazz: var(--palette-teal-400);
   /* Text on any game colour. */
   --color-on-game: var(--palette-white);
   /* The vinyl record is black in both themes: it has to hide the YouTube player. */

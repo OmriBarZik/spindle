@@ -1,4 +1,5 @@
-# Keeps the commit SHAs that pin the GitHub Actions in ci.yml up to date.
+# Keeps the commit SHAs that pin the GitHub Actions in ci.yml up to date, and the npm
+# packages too, so security fixes (like Next.js's) arrive as PRs instead of going unnoticed.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -8,3 +9,12 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Patch and minor updates in one PR; a major update gets its own.
+      npm:
+        update-types: [minor, patch]

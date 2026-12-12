@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Genre } from "@/lib/catalog/genres";
 import type { SlotLabels } from "@/lib/line/timeline";
 import type { Locale } from "./config";
 
@@ -119,6 +120,14 @@ export type Messages = {
     /** A run opened from a friend's link. */
     challengeIntro: (year: number) => ReactNode;
     playDaily: string;
+  };
+  /** Genre runs: a free-play Marathon of one genre's songs, picked on the home page. */
+  genres: {
+    heading: string;
+    hint: string;
+    names: Record<Genre, string>;
+    intro: (name: string, year: number) => ReactNode;
+    shareHead: (name: string, hits: number) => string;
   };
   timeline: {
     name: string;
@@ -298,6 +307,25 @@ const en: Messages = {
       </>
     ),
     playDaily: "Play today's marathon",
+  },
+  genres: {
+    heading: "Pick a genre",
+    hint: "A marathon of one kind of song. Play it as often as you like.",
+    names: {
+      disney: "Disney",
+      metal: "Metal",
+      rock: "Rock",
+      pop: "Pop",
+      oldschool: "Old School",
+      jazz: "Jazz",
+    },
+    intro: (name, year) => (
+      <>
+        Only <b className="text-ink">{name}</b> songs, just for fun: it doesn&apos;t count toward
+        your stats. Your line starts at <b className="text-ink">{year}</b>.
+      </>
+    ),
+    shareHead: (name, hits) => `Spindle · ${name} · ${hits} 🎵`,
   },
   timeline: {
     name: "Daily Timeline",
@@ -482,6 +510,25 @@ const he: Messages = {
       </>
     ),
     playDaily: "למרתון של היום",
+  },
+  genres: {
+    heading: "בחרו ז׳אנר",
+    hint: "מרתון של סוג אחד של שירים. שחקו כמה שבא לכם.",
+    names: {
+      disney: "דיסני",
+      metal: "מטאל",
+      rock: "רוק",
+      pop: "פופ",
+      oldschool: "אולד סקול",
+      jazz: "ג׳אז",
+    },
+    intro: (name, year) => (
+      <>
+        רק שירי <b className="text-ink">{name}</b>, סתם בשביל הכיף: זה לא נספר בסטטיסטיקה. הציר שלכם
+        מתחיל ב־<b className="text-ink">{year}</b>.
+      </>
+    ),
+    shareHead: (name, hits) => `Spindle · ${name} · ${hits} 🎵`,
   },
   timeline: {
     name: "ציר הזמן היומי",

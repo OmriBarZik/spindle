@@ -75,7 +75,8 @@ export function MarathonGame() {
 
   const playAgain = () => {
     const seed = newFreeSeed();
-    update((d) => startFreeMarathon(d, day, seed));
+    const genre = "genre" in state ? state.genre : undefined;
+    update((d) => startFreeMarathon(d, day, seed, genre));
     setSlot(null);
     track("play_again", { mode: "marathon" });
     window.scrollTo({ top: 0 });

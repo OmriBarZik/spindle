@@ -7,7 +7,8 @@
     display: grid;
     grid-template:
       "hero sleeves" auto
-      "side sleeves" 1fr / minmax(0, 5fr) minmax(0, 7fr);
+      "side sleeves" auto
+      "side genres" 1fr / minmax(0, 5fr) minmax(0, 7fr);
     gap: var(--spacing-400) var(--spacing-600);
     padding-top: var(--spacing-400);
   }
@@ -24,6 +25,10 @@
     grid-area: sleeves;
     align-self: start;
     column-gap: var(--spacing-300);
+  }
+
+  .home .genres {
+    grid-area: genres;
   }
 }
 
@@ -136,6 +141,102 @@
 
   .sleeve:hover,
   .sleeve:active {
+    transform: none;
+  }
+}
+
+/* The genres under the sleeves (GenrePicker.tsx): small records in a row that scrolls
+   sideways on a phone and fits in three columns on a desktop. */
+.genre-list {
+  display: flex;
+  gap: var(--spacing-100);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  /* Room for the cards' focus rings and shadows inside the scrolling box. */
+  padding: var(--spacing-50);
+  margin: calc(-1 * var(--spacing-50));
+}
+
+.genre-list > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+@variant lg {
+  .genre-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+}
+
+.genre-card {
+  display: flex;
+  width: var(--genre-card-width);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-100);
+  padding: var(--spacing-150) var(--spacing-100);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  text-align: center;
+  transition: transform var(--duration-fast) ease;
+}
+
+@variant lg {
+  .genre-card {
+    width: 100%;
+  }
+}
+
+.genre-card:hover {
+  transform: translateY(calc(-1 * var(--spacing-25)));
+}
+
+.genre-card:active {
+  transform: scale(0.98);
+}
+
+.genre-record {
+  width: var(--genre-record);
+  height: var(--genre-record);
+  border-radius: var(--radius-pill);
+}
+
+.genre-disney {
+  --label: var(--color-genre-disney);
+}
+
+.genre-metal {
+  --label: var(--color-genre-metal);
+}
+
+.genre-rock {
+  --label: var(--color-genre-rock);
+}
+
+.genre-pop {
+  --label: var(--color-genre-pop);
+}
+
+.genre-oldschool {
+  --label: var(--color-genre-oldschool);
+}
+
+.genre-jazz {
+  --label: var(--color-genre-jazz);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genre-card {
+    transition: none;
+  }
+
+  .genre-card:hover,
+  .genre-card:active {
     transform: none;
   }
 }

@@ -5,6 +5,7 @@ import { expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { MarathonGame } from "@/components/marathon/MarathonGame";
 import { marathonAnchorYearFor, marathonSongsFor } from "@/lib/catalog/daily";
+import { getSong } from "@/lib/catalog/songs";
 import { marathonRun } from "@/lib/games/marathonFree";
 import { marathonCurrent, marathonLine } from "@/lib/games/marathonState";
 import { gapToSlot, slotToGap, stackSizes } from "@/lib/line/stacks";
@@ -192,6 +193,28 @@ it("opens a friend's challenge link: the same songs, from the seed alone", async
   await userEvent.click(screen.getByRole("button", { name: "Play today's marathon" }));
   expect(container.textContent).toContain(`Your line starts at ${marathonAnchorYearFor(DAY)}`);
   expect(hearts()).toBe("3 of 3 hearts left");
+});
+
+it("opens a genre from the home page: only its songs, before the day's run", async () => {
+  window.history.replaceState(null, "", "/en/marathon?genre=jazz");
+  const { container } = renderIn("en", <MarathonGame />);
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Jazz");
+  expect(container.textContent).toContain("Only Jazz songs, just for fun");
+  expect(savedData().marathon.free).toMatchObject({ genre: "jazz", placements: [] });
+  expect(window.location.search).toBe("");
+  expect(trackedEvents()).toContainEqual(["genre_open", { genre: "jazz" }]);
+
+  for (const right of [true, false, false, false]) {
+    await place(right, container);
+  }
+  const { placements } = savedData().marathon.free!;
+  expect(placements.every((p) => getSong(p.songId)?.categories.includes("jazz"))).toBe(true);
+  expect(savedData().marathon.days[DAY]!.placements).toEqual([]);
+  await expectAccessible(container);
+  // Another jazz run, even though the day's run hasn't been played.
+  await userEvent.click(screen.getByRole("button", { name: "Play again" }));
+  expect(hearts()).toBe("3 of 3 hearts left");
+  expect(savedData().marathon.free).toMatchObject({ genre: "jazz", placements: [] });
 });
 
 it("restores a run in progress", async () => {

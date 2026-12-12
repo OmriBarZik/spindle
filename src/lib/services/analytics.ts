@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { Genre } from "@/lib/catalog/genres";
 
 /**
  * Custom Google Analytics events that follow a player through the game. GA itself is
@@ -31,6 +32,8 @@ type Events = {
   play_again: { mode: "marathon" };
   /** The Marathon opened from a friend's challenge link (a free-play run with their score). */
   challenge_open: { mode: "marathon" };
+  /** The Marathon opened as a genre run, from the home page's genres. */
+  genre_open: { genre: Genre };
   /** The current video wouldn't play, so the player asked for another. */
   song_skip: { mode: "marathon" | "timeline" };
   /** The share button. `method` is what happened (GA's recommended `share` event). */

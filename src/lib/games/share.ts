@@ -70,8 +70,11 @@ export function marathonShareText(
   const hits = marathonHits(marathonDay);
   const tag = onlyTag(t, marathonDay.languages);
   if ("seed" in marathonDay) {
+    const head = marathonDay.genre
+      ? t.genres.shareHead(t.genres.names[marathonDay.genre], hits)
+      : t.marathon.freeShareHead(hits);
     return lines(
-      `${t.marathon.freeShareHead(hits)}${tag}`,
+      `${head}${tag}`,
       ...squareRows(marathonDay),
       t.marathon.shareDare(hits),
       `${origin}${challengePath(marathonDay)}`,

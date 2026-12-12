@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { Genre } from "@/lib/catalog/genres";
 import type { Song } from "@/lib/catalog/songs";
 import type { TimelineCard } from "@/lib/line/timeline";
 
@@ -55,6 +56,8 @@ export type MarathonFreeRun = MarathonDay & {
   seed: string;
   /** Opened from a friend's link (so it can be played before the day's run). */
   shared?: boolean;
+  /** A genre run, picked on the home page: only that genre's songs, playable any time. */
+  genre?: Genre;
 };
 
 export type MarathonStats = {
