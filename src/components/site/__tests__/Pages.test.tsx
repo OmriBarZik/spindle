@@ -106,3 +106,15 @@ it.for(CASES)(
     cleanup();
   },
 );
+
+it("home: only the sleeves of games with a turntable send their record flying", async () => {
+  const t = MESSAGES.en;
+  await renderPage("en", HomePage, t.meta.title);
+  const flies = (name: string) =>
+    screen.getByRole("link", { name: new RegExp(name) }).querySelector("[data-flight-record]") !==
+    null;
+  expect(flies(t.sort.name)).toBe(true);
+  expect(flies(t.marathon.name)).toBe(true);
+  // The custom game opens on its builder, which has nowhere for a record to land.
+  expect(flies(t.custom.name)).toBe(false);
+});

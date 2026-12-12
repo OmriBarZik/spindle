@@ -4,8 +4,10 @@ import { CustomBuilderActions } from "@/components/custom/builder/CustomBuilderA
 import { CustomBuilderStatus } from "@/components/custom/builder/CustomBuilderStatus";
 import { CustomHearts } from "@/components/custom/builder/CustomHearts";
 import { CustomSongRow } from "@/components/custom/builder/CustomSongRow";
+import { CustomYearsNote } from "@/components/custom/builder/CustomYearsNote";
 import { ScreenMain } from "@/components/game/ScreenMain";
 import { useCustomBuilder } from "@/hooks/custom/useCustomBuilder";
+import { useDropRecordFlight } from "@/hooks/game/recordFlight";
 import { useI18n } from "@/i18n/I18nProvider";
 import { songsMissingYear } from "@/lib/custom/customImport";
 
@@ -18,6 +20,9 @@ export function CustomBuilder({ broken }: { broken: boolean }) {
   const { t } = useI18n();
   const b = useCustomBuilder();
   const missing = songsMissingYear(b.songs);
+  const looking = b.songs.filter((s) => s.looking).length;
+  // Nothing on this page catches a record flying in from the home page.
+  useDropRecordFlight();
   const loading = b.status.kind === "loading";
 
   return (
@@ -72,7 +77,7 @@ export function CustomBuilder({ broken }: { broken: boolean }) {
             />
           ))}
         </ol>
-        {missing > 0 ? <p className="text-sm text-muted">{t.custom.needYears(missing)}</p> : null}
+        <CustomYearsNote looking={looking} missing={missing} />
       </section>
 
       <section className="card flex flex-col gap-150 p-250">

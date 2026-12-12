@@ -142,6 +142,10 @@ export type Messages = {
     songLabel: (n: number) => string;
     yearLabel: (n: number) => string;
     year: string;
+    lookingUp: string;
+    foundYear: string;
+    yearNotFound: string;
+    lookupProgress: (left: number) => string;
     remove: (n: number) => string;
     needYears: (n: number) => string;
     heartsLabel: string;
@@ -370,6 +374,10 @@ const en: Messages = {
     songLabel: (n) => `Song ${n}`,
     yearLabel: (n) => `Release year of song ${n}`,
     year: "Year",
+    lookingUp: "Finding the year…",
+    foundYear: "Year found online. Check it.",
+    yearNotFound: "Year not found. Type it in.",
+    lookupProgress: (left) => `Finding years… ${enSongs(left)} to go.`,
     remove: (n) => `Remove song ${n}`,
     needYears: (n) =>
       `${enSongs(n)} still ${n === 1 ? "needs" : "need"} a year. Songs without one are left out.`,
@@ -611,6 +619,10 @@ const he: Messages = {
     songLabel: (n) => `שיר ${n}`,
     yearLabel: (n) => `שנת היציאה של שיר ${n}`,
     year: "שנה",
+    lookingUp: "מחפשים את השנה…",
+    foundYear: "השנה נמצאה ברשת. כדאי לבדוק.",
+    yearNotFound: "השנה לא נמצאה. הקלידו אותה.",
+    lookupProgress: (left) => `מחפשים שנים… נשארו ${heSongs(left)}.`,
     remove: (n) => `הסרת שיר ${n}`,
     needYears: (n) =>
       `${n === 1 ? "לשיר אחד" : `ל־${n} שירים`} עדיין אין שנה. שירים בלי שנה לא ייכנסו למשחק.`,

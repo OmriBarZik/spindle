@@ -19,7 +19,14 @@ function fadeOutHome(main: HTMLElement | null) {
  * A link into a game that sends the home page's record flying into the game's
  * Deck, and starts the game at the top of the page.
  */
-export function ModeLink(props: LinkProps & Omit<ComponentProps<"a">, keyof LinkProps>) {
+export function ModeLink({
+  flight = true,
+  ...props
+}: LinkProps &
+  Omit<ComponentProps<"a">, keyof LinkProps> & {
+    /** Send the home record flying into the page (false for a page with no Deck). */
+    flight?: boolean;
+  }) {
   // Load the game code while the player reads the home page, so the record
   // has somewhere to land right away (slow first loads broke the flight).
   useEffect(() => {
@@ -68,10 +75,12 @@ export function ModeLink(props: LinkProps & Omit<ComponentProps<"a">, keyof Link
         // Pin the record where it is now (it's position: fixed, so scrolling
         // won't move it), hide the rest of the home page so the jump below
         // isn't seen, then start the game at the top of the page.
-        launchRecordFlight(
-          e.currentTarget.querySelector<HTMLElement>("[data-flight-record]") ??
-            document.querySelector<HTMLElement>("[data-flight-record]"),
-        );
+        if (flight) {
+          launchRecordFlight(
+            e.currentTarget.querySelector<HTMLElement>("[data-flight-record]") ??
+              document.querySelector<HTMLElement>("[data-flight-record]"),
+          );
+        }
         fadeOutHome(e.currentTarget.closest("main"));
         window.scrollTo(0, 0);
       }}

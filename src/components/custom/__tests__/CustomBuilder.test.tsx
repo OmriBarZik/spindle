@@ -1,16 +1,32 @@
 import { screen } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { CustomScreen } from "@/components/custom/CustomScreen";
 import { SONGS } from "@/lib/catalog/songs";
 import { expectAccessible } from "@/test/expectAccessible";
 import { trackedEvents } from "@/test/fakes/fakeAnalytics";
 import { fakeClipboard } from "@/test/fakes/fakeClipboard";
+import { fakeSongInfo, installFakeSongInfo, removeFakeSongInfo } from "@/test/fakes/fakeSongInfo";
 import { fakeYouTube } from "@/test/fakes/fakeYouTube";
 import { renderIn } from "@/test/renderIn";
 import { setupGameTests } from "@/test/setupGameTests";
 
 setupGameTests();
+beforeEach(() => {
+  installFakeSongInfo();
+  // One video MusicBrainz knows, one it doesn't.
+  fakeSongInfo.videos = {
+    aaaaaaaaaaa: { title: "Artist A - Song A (Official Video)", author_name: "ArtistAVEVO" },
+    bbbbbbbbbbb: { title: "Obscure Tune", author_name: "Somebody" },
+  };
+  fakeSongInfo.recordings = {
+    "Song A": [
+      { title: "Song A", score: 100, "first-release-date": "1994-02" },
+      { title: "Song A", score: 100, "first-release-date": "1975-06-01" },
+    ],
+  };
+});
+afterEach(removeFakeSongInfo);
 
 const KNOWN = SONGS[0]!;
 
@@ -25,7 +41,7 @@ async function paste(text: string) {
   await userEvent.click(screen.getByRole("button", { name: "Add songs" }));
 }
 
-it("makes a game from video links: years, hearts, then share or play", async () => {
+it("makes a game from video links: years found online, hearts, then share or play", async () => {
   const copied = fakeClipboard();
   const { container } = openBuilder();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Custom game");
@@ -41,19 +57,26 @@ it("makes a game from video links: years, hearts, then share or play", async () 
   );
   expect(await screen.findByText("Added 3 songs.")).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Songs (3)" })).toBeTruthy();
+  const year = (n: number) => screen.getByRole("spinbutton", { name: `Release year of song ${n}` });
   // A song Spindle knows comes named and with its year.
   expect(container.textContent).toContain(KNOWN.title);
-  expect(screen.getByRole("spinbutton", { name: "Release year of song 3" })).toHaveProperty(
-    "value",
-    String(KNOWN.year),
-  );
-  expect(container.textContent).toContain("2 songs still need a year.");
+  expect(year(3)).toHaveProperty("value", String(KNOWN.year));
+  // The others are named as YouTube calls them, and their years are looked up: the earliest
+  // release MusicBrainz knows, marked as a suggestion to check.
+  await vi.waitFor(() => expect(year(1)).toHaveProperty("value", "1975"), { timeout: 5000 });
+  expect(container.textContent).toContain("Artist A - Song A (Official Video)");
+  expect(container.textContent).toContain("Year found online. Check it.");
+  await vi.waitFor(() => expect(container.textContent).toContain("Year not found. Type it in."), {
+    timeout: 5000,
+  });
+  expect(year(2)).toHaveProperty("value", "");
+  expect(fakeSongInfo.searches[0]).toBe('recording:"Song A" AND artist:"Artist A"');
+  expect(container.textContent).toContain("1 song still needs a year.");
+  await expectAccessible(container);
 
-  await userEvent.fill(screen.getByRole("spinbutton", { name: "Release year of song 1" }), "1975");
-  await userEvent.fill(screen.getByRole("spinbutton", { name: "Release year of song 2" }), "1988");
+  await userEvent.fill(year(2), "1988");
   await userEvent.selectOptions(screen.getByRole("combobox", { name: "Hearts" }), "5");
   expect(container.textContent).toContain("Ready: 2 songs to place, 5 hearts.");
-  await expectAccessible(container);
 
   const path = `/custom?h=5&s=aaaaaaaaaaa1975bbbbbbbbbbb1988${KNOWN.youtubeId}${KNOWN.year}`;
   expect(screen.getByRole("link", { name: "Play it" }).getAttribute("href")).toBe(`/en${path}`);

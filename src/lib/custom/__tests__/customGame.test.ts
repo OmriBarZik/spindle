@@ -3,10 +3,13 @@ import { MESSAGES } from "@/i18n/messages";
 import { SONGS } from "@/lib/catalog/songs";
 import {
   addBuilderSongs,
+  type BuilderSong,
   builderGame,
+  lookedUp,
   parseImport,
   parseYear,
   songsMissingYear,
+  typeYear,
 } from "@/lib/custom/customImport";
 import {
   CUSTOM_MAX_SONGS,
@@ -116,11 +119,11 @@ it("import: finds playlists, videos and Spotify links in pasted text", () => {
 it("import: adds each video once, fills in known years and stops at the limit", () => {
   const first = addBuilderSongs([], ["aaaaaaaaaaa", KNOWN.youtubeId, "aaaaaaaaaaa"]);
   expect(first.list).toEqual([
-    { youtubeId: "aaaaaaaaaaa", year: null },
-    { youtubeId: KNOWN.youtubeId, year: KNOWN.year },
+    { youtubeId: "aaaaaaaaaaa", yearText: "", source: null, looking: true },
+    { youtubeId: KNOWN.youtubeId, yearText: String(KNOWN.year), source: "catalog" },
   ]);
-  expect(first.added).toBe(2);
-  expect(addBuilderSongs(first.list, [KNOWN.youtubeId]).added).toBe(0);
+  expect(first.added).toHaveLength(2);
+  expect(addBuilderSongs(first.list, [KNOWN.youtubeId]).added).toEqual([]);
 
   const many = Array.from({ length: CUSTOM_MAX_SONGS + 5 }, (_, i) => String(i).padStart(11, "v"));
   const full = addBuilderSongs(first.list, many);
@@ -129,14 +132,19 @@ it("import: adds each video once, fills in known years and stops at the limit", 
 });
 
 it("import: makes a game once three songs have a year, leaving out the rest", () => {
+  const song = (youtubeId: string, yearText: string): BuilderSong => ({
+    youtubeId,
+    yearText,
+    source: yearText ? "typed" : null,
+  });
   const list = [
-    { youtubeId: "aaaaaaaaaaa", year: 1970 },
-    { youtubeId: "bbbbbbbbbbb", year: null },
-    { youtubeId: "ccccccccccc", year: 1990 },
+    song("aaaaaaaaaaa", "1970"),
+    song("bbbbbbbbbbb", "19"),
+    song("ccccccccccc", "1990"),
   ];
   expect(builderGame(list, 3)).toBeUndefined();
   expect(songsMissingYear(list)).toBe(1);
-  const ready = [...list, { youtubeId: "ddddddddddd", year: 2000 }];
+  const ready = [...list, song("ddddddddddd", "2000")];
   expect(builderGame(ready, 3)?.songs.map((s) => s.youtubeId)).toEqual([
     "aaaaaaaaaaa",
     "ccccccccccc",
@@ -146,6 +154,23 @@ it("import: makes a game once three songs have a year, leaving out the rest", ()
   expect(parseYear("1984")).toBe(1984);
   expect(parseYear("84")).toBeNull();
   expect(parseYear("")).toBeNull();
+});
+
+it("import: a year found online fills only an empty box, and typing makes it the player's", () => {
+  const { list } = addBuilderSongs([], ["aaaaaaaaaaa", "bbbbbbbbbbb"]);
+  const name = { title: "Artist - Song", channel: "Artist" };
+  const typed = typeYear(list, "bbbbbbbbbbb", "1999");
+  expect(typed[1]).toMatchObject({ yearText: "1999", source: "typed" });
+  let after = lookedUp(typed, "aaaaaaaaaaa", { name });
+  expect(after[0]).toMatchObject({ name, looking: true, yearText: "" });
+  after = lookedUp(after, "aaaaaaaaaaa", { year: 1984, done: true });
+  expect(after[0]).toMatchObject({ yearText: "1984", source: "found", looking: false });
+  // The player typed first: the lookup leaves their year alone.
+  expect(lookedUp(after, "bbbbbbbbbbb", { year: 1970, done: true })[1]).toMatchObject({
+    yearText: "1999",
+    source: "typed",
+  });
+  expect(typeYear(after, "aaaaaaaaaaa", "")[0]).toMatchObject({ yearText: "", source: null });
 });
 
 it("state: everyone gets the same order, and one song's year starts the line", () => {

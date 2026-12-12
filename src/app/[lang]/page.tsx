@@ -38,6 +38,7 @@ export default async function Home() {
           <ModeSleeve
             href={localePath(lang, "/custom")}
             game="custom"
+            flight={false}
             tag={t.home.customTag}
             name={t.custom.name}
             desc={t.home.customDesc}

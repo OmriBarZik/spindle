@@ -5,12 +5,15 @@ import {
   addBuilderSongs,
   type BuilderSong,
   builderGame,
+  lookedUp,
+  type LookupResult,
   parseImport,
-  parseYear,
+  typeYear,
 } from "@/lib/custom/customImport";
 import { CUSTOM_DEFAULT_HEARTS } from "@/lib/custom/customLink";
 import { track } from "@/lib/services/analytics";
 import { loadPlaylist } from "@/lib/services/playlist";
+import { fetchVideoName, findReleaseYear } from "@/lib/services/songInfo";
 
 /** What the builder last said about adding songs. */
 export type ImportStatus =
@@ -30,6 +33,26 @@ async function videosIn(text: string): Promise<Found> {
   }
   const listed = request.playlist ? await loadPlaylist(request.playlist) : [];
   return { ids: [...listed, ...request.videos], playlist: Boolean(request.playlist) };
+}
+
+/**
+ * Names every new song Spindle doesn't know (YouTube, all at once), then looks up its year
+ * (MusicBrainz, one by one, as it asks). Each answer goes to `report` as it comes.
+ */
+async function lookUpSongs(
+  added: readonly BuilderSong[],
+  report: (id: string, found: LookupResult) => void,
+) {
+  const unknown = added.filter((s) => s.source !== "catalog");
+  const names = await Promise.all(unknown.map((s) => fetchVideoName(s.youtubeId)));
+  for (const [i, song] of unknown.entries()) {
+    const name = names[i];
+    report(song.youtubeId, { name });
+    // MusicBrainz takes one search at a time.
+    // oxlint-disable-next-line no-await-in-loop
+    const year = name ? await findReleaseYear(name) : undefined;
+    report(song.youtubeId, { year, done: true });
+  }
 }
 
 /** The custom game builder's state: the pasted text, the songs and their years, and the hearts. */
@@ -64,13 +87,13 @@ export function useCustomBuilder() {
     const { list, added, capped } = addBuilderSongs(songs, found.ids);
     setSongs(list);
     setText("");
-    setStatus({ kind: "added", count: added, capped });
-    track("custom_import", { source: found.playlist ? "playlist" : "videos", songs: added });
+    setStatus({ kind: "added", count: added.length, capped });
+    track("custom_import", { source: found.playlist ? "playlist" : "videos", songs: added.length });
+    await lookUpSongs(added, (id, result) => setSongs((now) => lookedUp(now, id, result)));
   };
 
   const setYear = (youtubeId: string, value: string) => {
-    const year = parseYear(value);
-    setSongs((list) => list.map((s) => (s.youtubeId === youtubeId ? { ...s, year } : s)));
+    setSongs((list) => typeYear(list, youtubeId, value));
   };
 
   const remove = (youtubeId: string) => {
